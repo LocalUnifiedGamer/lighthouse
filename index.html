@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>The Fire Island Logbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Special+Elite&display=swap">
+<style>
+/* Layout: one 16:9 photo stage, edge arrows to walk, a dialogue line and an inventory shelf beneath. Night-sea navy with brass accents; coral marks anything fictional. */
+:root{
+  --ink:#08131f; --ink2:#0d1f31; --panel:#122a42; --line:#27465f;
+  --fg:#e9eff4; --muted:#9db3c4;
+  --brass:#dcaa4a; --brass2:#f3d58f;
+  --real:#7db4e8; --fic:#ee7a5f; --ok:#6ccf9a; --bad:#ef7676;
+  --paper:#ebe4cf; --paperink:#2b2a27;
+  --f-head:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-type:"Special Elite","Courier New",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ink);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+#app{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:26px;height:34px;flex:none;background:
+  linear-gradient(var(--brass),var(--brass)) 50% 0/6px 6px no-repeat,
+  linear-gradient(#e9eff4,#e9eff4) 50% 7px/10px 8px no-repeat,
+  linear-gradient(#1a2c3f,#1a2c3f) 50% 15px/12px 8px no-repeat,
+  linear-gradient(#e9eff4,#e9eff4) 50% 23px/16px 11px no-repeat}
+.bt{font:700 22px/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase}
+.loc{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tb{background:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;
+  font:600 14px/1 var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+.tb:hover{border-color:var(--brass);color:var(--brass2)}
+.stagewrap{display:grid;place-items:center}
+.stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 250px)*1.7778));width:min(100%,calc((100dvh - 250px)*1.7778));
+  min-width:min(100%,320px);background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;justify-content:center}
+.stage.armed{cursor:crosshair}
+.bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(22px) brightness(.5)}
+.photo{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;max-width:100%}
+.photo>img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.hs{position:absolute;z-index:3;border:0;padding:0;background:transparent;cursor:pointer;border-radius:6px}
+.hs:hover,.hs:focus-visible{outline:2px solid var(--brass2);outline-offset:-2px;background:rgba(243,213,143,.14)}
+.stage.pulse .hs,.stage.pulse .spr{animation:hsp 1.1s ease-in-out 2}
+@keyframes hsp{0%,100%{background-color:rgba(243,213,143,0);box-shadow:inset 0 0 0 2px rgba(243,213,143,0)}50%{background-color:rgba(243,213,143,.22);box-shadow:inset 0 0 0 2px var(--brass2)}}
+.spr{position:absolute;z-index:4;width:38px;height:38px;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;color:var(--brass2);padding:0}
+.spr svg{width:100%;height:100%;filter:drop-shadow(0 0 5px rgba(243,213,143,.9))}
+.spr::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(243,213,143,.55);animation:glint 2.2s ease-out infinite}
+.spr.relic{width:30px;height:30px;opacity:.82}
+.spr:hover{transform:translate(-50%,-50%) scale(1.15)}
+@keyframes glint{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.prop{position:absolute;z-index:3;border:0;padding:0;cursor:pointer;outline:2px dashed var(--fic);outline-offset:2px;border-radius:4px;overflow:hidden;container-type:size}
+.prop:hover,.prop:focus-visible{outline-color:#fff;filter:brightness(1.12)}
+.prop .pt{position:absolute;left:0;right:0;bottom:0;font:600 7px/1 var(--f-head);letter-spacing:.1em;text-align:center;background:var(--fic);color:#1b0d09;padding:2px 0}
+.pin{background:#f2d65c;transform:rotate(-3deg);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.pin i{position:absolute;left:50%;top:6%;width:14%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#c4402f;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pin u{position:absolute;left:12%;right:12%;height:3px;background:rgba(40,30,0,.45);text-decoration:none}
+.pin u:nth-of-type(1){top:36%}.pin u:nth-of-type(2){top:52%}.pin u:nth-of-type(3){top:68%;right:34%}
+.keypad{background:#16222e;border:2px solid #3b4f61;display:grid;grid-template-columns:repeat(3,1fr);gap:8%;padding:12% 12% 22%;align-content:start}
+.keypad b{display:block;aspect-ratio:1;background:#7e91a1;border-radius:2px}
+.keypad i{position:absolute;right:10%;top:6%;width:12%;aspect-ratio:1;border-radius:50%;background:#e24f4f;box-shadow:0 0 6px #e24f4f}
+.drawer{background:linear-gradient(#a7b2bb,#7f8b95);border:2px solid #56626c}
+.drawer i{position:absolute;left:30%;right:30%;top:28%;height:22%;background:#2b343b;border-radius:3px}
+.sheet{background:var(--paper);color:var(--paperink);font:6.5px/1.35 var(--f-type);padding:5% 6%;text-align:left;transform:rotate(1.5deg);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.sheet b{display:block;font-size:7px;border-bottom:1px solid #555;margin-bottom:3%}
+.kiosk{background:#07161c;border:2px solid #34535c;color:#5fe0d0;font:7px/1.5 var(--f-type);padding:5% 6%;text-align:left}
+.kiosk b{display:block;color:#9bf2e8;border-bottom:1px solid #2b7f77;margin-bottom:4%}
+.kiosk em{display:inline-block;width:5px;height:8px;background:#5fe0d0;vertical-align:-1px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.edge{position:absolute;z-index:6;border:0;cursor:pointer;color:#fff;display:flex;align-items:center;font:600 28px/1 var(--f-head)}
+.edge .lab{position:absolute;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap;background:rgba(6,16,28,.92);border:1px solid var(--line);padding:5px 9px;border-radius:5px;font:600 13px/1 var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+.edge:hover .lab,.edge:focus-visible .lab{opacity:1}
+.edge.l{left:0;top:10%;bottom:10%;width:9%;min-width:42px;padding-left:10px;background:linear-gradient(90deg,rgba(6,16,28,.78),rgba(6,16,28,0))}
+.edge.l .lab{left:calc(100% + 2px);top:50%;transform:translateY(-50%)}
+.edge.r{right:0;top:10%;bottom:10%;width:9%;min-width:42px;padding-right:10px;justify-content:flex-end;background:linear-gradient(270deg,rgba(6,16,28,.78),rgba(6,16,28,0))}
+.edge.r .lab{right:calc(100% + 2px);top:50%;transform:translateY(-50%)}
+.edge.u{top:0;left:32%;right:32%;height:10%;min-height:34px;justify-content:center;background:linear-gradient(180deg,rgba(6,16,28,.78),rgba(6,16,28,0))}
+.edge.u .lab{top:calc(100% + 2px);left:50%;transform:translateX(-50%)}
+.edge.d{bottom:0;left:32%;right:32%;height:10%;min-height:34px;justify-content:center;align-items:flex-end;padding-bottom:4px;background:linear-gradient(0deg,rgba(6,16,28,.78),rgba(6,16,28,0))}
+.edge.d .lab{bottom:calc(100% + 2px);left:50%;transform:translateX(-50%)}
+.edge:hover{color:var(--brass2)}
+.toast{position:absolute;z-index:8;left:50%;top:10px;transform:translateX(-50%);background:rgba(8,19,31,.94);border:1px solid var(--brass);color:var(--brass2);
+  font:600 15px/1 var(--f-head);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:6px;animation:tin .25s ease-out;max-width:92%;text-align:center}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
+.say{min-height:68px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--brass);background:var(--ink2);border-radius:6px;font-size:15px}
+.say .who{font:600 14px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--brass2);margin-right:8px}
+.inv{display:flex;align-items:stretch;gap:10px;border:1px solid var(--line);background:var(--ink2);border-radius:6px;padding:8px 10px}
+.invh{font:600 13px var(--f-head);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.slots{display:flex;gap:8px;overflow-x:auto;min-width:0;flex:1;align-items:center;min-height:64px;padding:2px}
+.slot{flex:0 0 auto;width:82px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--brass2)}
+.slot svg{width:30px;height:30px}
+.slot span{font:600 11.5px/1.1 var(--f-head);letter-spacing:.05em;text-transform:uppercase;color:var(--fg);text-align:center}
+.slot.on{border-color:var(--brass2);background:#1d3a58;box-shadow:0 0 0 2px rgba(243,213,143,.35)}
+.empty{color:var(--muted);font-size:13px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(3,8,14,.8);display:grid;place-items:center;padding:12px;overflow:auto}
+.card{width:min(740px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card.wide{width:min(1000px,100%)}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mh h2{margin:0;font:700 26px/1.05 var(--f-head);letter-spacing:.05em;text-transform:uppercase;flex:1;text-wrap:balance}
+.x{background:transparent;border:1px solid var(--line);border-radius:6px;width:36px;height:36px;font-size:22px;line-height:1;cursor:pointer}
+.x:hover{border-color:var(--brass)}
+.tag{font:600 12px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:4px;white-space:nowrap}
+.tag.real{background:rgba(125,180,232,.16);color:var(--real);border:1px solid var(--real)}
+.tag.fic{background:rgba(238,122,95,.14);color:var(--fic);border:1px solid var(--fic)}
+.tag.hide{display:none}
+#mb p{margin:.55em 0}
+.small{font-size:13px;color:var(--muted)}
+.doc{background:var(--paper);color:var(--paperink);font-family:var(--f-type);padding:14px 16px;border-radius:4px;line-height:1.55;font-size:14.5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.doc h3{margin:0 0 6px;font:400 17px var(--f-type);letter-spacing:.08em;text-transform:uppercase}
+.doc p{margin:.5em 0}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.doc td,.doc th{border:1px solid #8b8574;padding:5px 7px;text-align:left}
+.badgeb{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.in{background:var(--ink);border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:9px 11px;font:500 16px var(--f-body);min-width:0}
+.in:focus{outline:2px solid var(--brass2)}
+.digits{display:flex;gap:8px}
+.digits input{width:54px;height:66px;text-align:center;font:700 34px var(--f-head);background:var(--ink);border:2px solid var(--line);border-radius:6px;color:var(--brass2)}
+.digits input:focus{outline:none;border-color:var(--brass2)}
+.btn{background:var(--brass);color:#1b1305;border:0;border-radius:6px;padding:10px 16px;font:700 15px var(--f-head);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:var(--brass2)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brass);color:var(--brass2)}
+.msg{min-height:1.4em;margin:6px 0;font-weight:500}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.bonus{margin:14px 0 4px;padding:12px;border:1px dashed var(--line);border-radius:8px;background:rgba(10,24,38,.6)}
+.bonus h4{margin:0 0 6px;font:600 14px var(--f-head);letter-spacing:.12em;text-transform:uppercase;color:var(--brass2)}
+.bonus.done{border-color:var(--ok);border-style:solid;color:var(--ok)}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;cursor:pointer}
+.opt input{margin-top:4px;accent-color:var(--brass)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--ink2)}
+.box h4{margin:0 0 4px;font:600 15px var(--f-head);letter-spacing:.08em;text-transform:uppercase}
+.fr{display:flex;gap:8px}
+.fr span{width:46px;height:54px;display:grid;place-items:center;border:2px solid var(--line);border-radius:6px;font:700 28px var(--f-head);color:var(--brass2)}
+.fr span small{display:block;font:600 10px var(--f-head);color:var(--muted);margin-top:-8px}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{padding:3px 0;color:var(--muted)}.chk li.y{color:var(--fg)}
+.chk li::before{content:"\25CB";margin-right:8px;color:var(--muted)}.chk li.y::before{content:"\2713";color:var(--ok)}
+.shelf{display:flex;flex-wrap:wrap;gap:8px}
+.shelf div{width:64px;text-align:center;font:600 11px/1.1 var(--f-head);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.shelf svg{width:34px;height:34px;display:block;margin:0 auto 3px}
+.shelf .got{color:var(--brass2)}.shelf .no svg{opacity:.22}
+.je{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:12px 0}
+.je.real{border-color:var(--real)}.je.fic{border-color:var(--fic)}
+.je h4{margin:0 0 3px;font:600 17px var(--f-head);letter-spacing:.06em;text-transform:uppercase;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.je p{margin:0}
+.je.lock{opacity:.5}
+.insp{position:relative;display:block;width:fit-content;max-width:100%;margin:0 auto;border-radius:6px;overflow:hidden;background:#000;line-height:0}
+.insp img{display:block;max-width:100%;max-height:66vh;max-height:66dvh;width:auto;height:auto}
+.insp.on{cursor:none;touch-action:none}
+.loupe{position:absolute;width:190px;height:190px;border-radius:50%;border:4px solid var(--brass);box-shadow:0 6px 24px rgba(0,0,0,.7);pointer-events:none;background-repeat:no-repeat;background-color:#000}
+#maps svg{width:100%;height:auto;display:block}
+#maps .node{cursor:pointer}
+#maps text{font-family:var(--f-head);letter-spacing:.06em}
+#title{position:fixed;inset:0;z-index:60;background:var(--ink);overflow:auto;display:grid;place-items:center;padding:20px}
+#title .bgt{position:fixed;inset:-5%;background:url(img/hero.jpg) center/cover;filter:blur(18px) brightness(.38)}
+#title .inner{position:relative;max-width:640px;text-align:left}
+#title h1{margin:0;font:700 clamp(40px,9vw,72px)/.92 var(--f-head);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
+#title h1 em{font-style:normal;color:var(--brass2)}
+#title .sub{font:600 17px var(--f-head);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:12px 0 16px}
+#title p{margin:.6em 0;color:#d4e0ea}
+.howto{display:grid;gap:6px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(8,19,31,.7);font-size:14px}
+@media (max-width:640px){
+  .bt{font-size:18px}.tb{padding:6px 9px;font-size:13px}.slot{width:72px}
+  .digits input{width:46px;height:58px;font-size:28px}.loupe{width:150px;height:150px}
+  .card{padding:14px}.mh h2{font-size:22px}.edge.l,.edge.r{min-width:34px}
+}
+@media (prefers-reduced-motion:reduce){.spr::before,.stage.pulse .hs,.stage.pulse .spr,.kiosk em{animation:none}}
+</style>
+
+
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="bt">The Fire Island Logbook</div><div class="loc" id="loc"></div></div></div>
+    <nav class="tools" aria-label="Game tools">
+      <button class="tb" id="bInspect" title="Inspect this photo (M)">Inspect</button>
+      <button class="tb" id="bLook" title="Highlight things to click (H)">Highlight</button>
+      <button class="tb" id="bBook" title="Investigator notebook (N)">Notebook</button>
+      <button class="tb" id="bJour" title="Field journal (J)">Journal</button>
+      <button class="tb" id="bMap" title="Map">Map</button>
+      <button class="tb" id="bHint">Hint</button>
+      <button class="tb" id="bMenu">Menu</button>
+    </nav>
+  </header>
+  <main class="stagewrap"><div class="stage" id="stage" aria-label="Scene"></div></main>
+  <section class="say" id="say" aria-live="polite"></section>
+  <section class="inv" aria-label="Inventory"><div class="invh">Items</div><div class="slots" id="inv"></div></section>
+</div>
+
+<div id="modal" class="ov" hidden>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="mh"><h2 id="mt"></h2><span id="mtag" class="tag hide"></span><button id="mx" class="x" aria-label="Close">&times;</button></div>
+    <div id="mb"></div>
+  </div>
+</div>
+
+<div id="title">
+  <div class="bgt"></div>
+  <div class="inner">
+    <h1>The Fire Island <em>Logbook</em></h1>
+    <div class="sub">A point-and-click mystery at a real lighthouse</div>
+    <p>A historic logbook has vanished from the Fresnel Lens Building. Walk the grounds, read the real signs, collect what you find and name the culprit. You will learn the lighthouse's true history on the way.</p>
+    <div class="howto">
+      <div><b>Look:</b> click anything in a photo. Glints are items you can pick up.</div>
+      <div><b>Walk:</b> click the arrows at the screen edges to move around.</div>
+      <div><b>Use items:</b> tap an item in your shelf, then tap a spot. Tap it twice to examine it.</div>
+    </div>
+    <p class="small">The lighthouse, signs and exhibits are real. The suspects, notes, locks and crime are made up, and fictional props are outlined in coral. Photographs taken on site. History facts from the National Park Service.</p>
+    <div class="row"><button class="btn" id="bStart">New game</button><button class="btn ghost" id="bCont" hidden>Continue</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+function h(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="class")e.className=attrs[k];else if(k==="style")e.style.cssText=attrs[k];else e.setAttribute(k,attrs[k]);}if(html!=null)e.innerHTML=html;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+
+/* ---------- icons ---------- */
+var IC={
+magnifier:'<svg viewBox="0 0 40 40"><circle cx="17" cy="17" r="10" fill="rgba(125,180,232,.25)" stroke="currentColor" stroke-width="3"/><path d="M25 25l10 10" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>',
+casefile:'<svg viewBox="0 0 40 40"><path d="M5 10h12l3 4h15v20H5z" fill="rgba(220,170,74,.25)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 22h20M10 27h14" stroke="currentColor" stroke-width="2"/></svg>',
+pass:'<svg viewBox="0 0 40 40"><path d="M15 3l5 8 5-8" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="8" y="11" width="24" height="26" rx="3" fill="rgba(125,180,232,.25)" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="22" r="4" fill="currentColor"/><path d="M13 31h14" stroke="currentColor" stroke-width="2.5"/></svg>',
+briefcase:'<svg viewBox="0 0 40 40"><path d="M14 12V8h12v4" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="12" width="32" height="22" rx="3" fill="rgba(220,170,74,.25)" stroke="currentColor" stroke-width="2.5"/><path d="M4 22h32" stroke="currentColor" stroke-width="2"/><rect x="17" y="19" width="6" height="6" fill="currentColor"/></svg>',
+clip:'<svg viewBox="0 0 40 40"><path d="M12 8h16v10a8 8 0 01-16 0z" fill="#4fc38a" stroke="#c7f2dc" stroke-width="2.5"/><path d="M20 26v10" stroke="#c7f2dc" stroke-width="3" stroke-linecap="round"/></svg>',
+rvnote:'<svg viewBox="0 0 40 40"><path d="M8 5h20l6 6v24H8z" fill="rgba(235,228,207,.25)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><text x="20" y="27" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor" font-family="monospace">R.V.</text></svg>',
+shell:'<svg viewBox="0 0 40 40"><path d="M6 30C6 14 18 6 32 8c2 14-4 26-18 26-4 0-8-1-8-4z" fill="rgba(243,213,143,.2)" stroke="currentColor" stroke-width="2.5"/><path d="M12 28c0-8 6-14 16-16M16 31c2-6 6-11 12-14" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+feather:'<svg viewBox="0 0 40 40"><path d="M8 34C8 18 18 8 33 6c0 15-8 25-22 26" fill="rgba(243,213,143,.2)" stroke="currentColor" stroke-width="2.5"/><path d="M6 36L26 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
+button:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="rgba(220,170,74,.3)" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="1.8" fill="currentColor"/><circle cx="23" cy="18" r="1.8" fill="currentColor"/><circle cx="17" cy="23" r="1.8" fill="currentColor"/><circle cx="23" cy="23" r="1.8" fill="currentColor"/></svg>',
+glass:'<svg viewBox="0 0 40 40"><path d="M9 24c-3-8 3-16 12-16 9 0 13 8 9 16-3 6-18 8-21 0z" fill="rgba(95,183,176,.35)" stroke="#8fe0d8" stroke-width="2.5"/><path d="M15 15c3-2 6-2 8 0" stroke="#d5fbf6" stroke-width="2" fill="none"/></svg>',
+brick:'<svg viewBox="0 0 40 40"><path d="M6 14l22-4 7 10-2 12-22 3-7-9z" fill="rgba(200,110,80,.4)" stroke="#e59a7a" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+wick:'<svg viewBox="0 0 40 40"><path d="M15 36c-3-10 0-20 5-28 5 8 8 18 5 28z" fill="rgba(243,213,143,.18)" stroke="currentColor" stroke-width="2.5"/><path d="M20 34V16" stroke="currentColor" stroke-width="3" stroke-dasharray="3 2"/></svg>',
+cog:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="4.3 4.3"/><circle cx="20" cy="20" r="8" fill="rgba(220,170,74,.25)" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>'
+};
+
+/* ---------- content ---------- */
+var ITEMS={
+ magnifier:{n:"Magnifying Glass",d:"A brass-rimmed magnifier. Open Inspect on any photo and switch it on to read fine print. Tap it, then tap a spot in the scene, to do the same."},
+ casefile:{n:"Case File",d:"The digital case file for the missing logbook.",doc:"casefile"},
+ pass:{n:"Lens Pass",d:"A visitor pass for the Fresnel Lens Building. Select it, then use it on the building."},
+ briefcase:{n:"Briefcase",d:"A brass-cornered briefcase with the missing logbook inside.",doc:"logbook"},
+ clip:{n:"Green Badge Clip",d:"A green volunteer-badge clip. Someone has scratched a tiny R on the back."},
+ rvnote:{n:"R.V. Note",d:"A folded note signed R.V.",doc:"rvnote"}
+};
+var RELICS={
+ shell:{n:"Bleached Shell",t:"Fire Island is a barrier island: a long, thin ribbon of sand between the Atlantic Ocean and the Great South Bay."},
+ feather:{n:"Plover Feather",t:"Piping plovers nest right on open sand, so nesting areas are often roped off and pets must stay leashed."},
+ button:{n:"Brass Button",t:"Brass was everywhere in a lighthouse, and keeping it polished was part of a keeper's daily work."},
+ glass:{n:"Sea Glass",t:"Tumbled smooth by waves, this was once a bottle. The sandbars off this coast caught many ships, which is why lights like this one mattered."},
+ brick:{n:"Brick Chip",t:"In the 1890s the old tower's base was lined with brick and roofed to store water for a powerhouse. Bricks like this one remain in the ring of the old foundation."},
+ wick:{n:"Spare Wick",t:"Oil lamps burned through wicks. Fresnel sorted his lenses into 'orders' by the number of concentric wicks in their lamps."},
+ cog:{n:"Brass Cog",t:"Gears moved gears: the clockwork turned a falling weight into one slow, steady turn of the lens every 8 minutes."}
+};
+var CL={
+ c_badge:["Rowan Vale is the only suspect with a green volunteer badge.",1],
+ c_alibi:["Nora Bell and Eli Shaw were together at the lamp inspection from 3:10 to 3:30 PM.",1],
+ c_clip:["A green volunteer badge clip was in the evidence drawer.",1],
+ c_rv:["A note marked R.V. was in the evidence drawer.",1],
+ c_log:["The entry log shows a green volunteer pass entering the gallery at 3:19 PM.",1],
+ d_time:["The logbook vanished at 3:15 PM.",0],
+ d_blue:["Nora Bell, the curator, carries a blue badge.",0],
+ d_red:["Eli Shaw, the technician, carries a red badge.",0],
+ d_lamp:["The lamp on display is a historic multi-wick burner.",0],
+ d_clock:["The lens flashed for 5 seconds every 55 seconds.",0]
+};
+var JR={
+ j_first:["The first tower, 1826","real","Completed in 1826 near what was then the western tip of Fire Island, the first lighthouse was an octagonal tower of Connecticut River bluestone. The sign says it cost the federal government $10,000, stood 89 feet above sea level and could be seen about 14½ miles out."],
+ j_replace:["Why a second tower?","real","Shipwrecks kept happening on the offshore sandbars. A new U.S. Life-House Board planned better lights and lifesaving stations along Long Island, and the first tower was replaced by one almost twice as tall, with a light visible more than twenty miles out."],
+ j_1858:["The present tower, 1858","real","The tower you see today was finished in 1858 and first shone on November 1, 1858. Its focal plane is 166 feet above sea level, and the light could be seen 21 to 23 nautical miles away."],
+ j_daymark:["Black and white bands","real","The tower was first cream-colored. Its black-and-white daymark paint came in 1892, so sailors could tell it apart from other towers by day."],
+ j_lens:["The first-order Fresnel lens","real","A beehive-shaped lens of brass and glass prisms, made in France by Henry-Lepaute and about 16 feet tall. It guided ships from the tower until 1933, was shown at the Franklin Institute in Philadelphia until 2000, and came home to Fire Island in 2011."],
+ j_clock:["Clockwork and the flying pendulum","real","A heavy weight sank down the center of the tower and drove a clockwork based on a pendulum clock. A 'flying pendulum' of fan blades and spinning weights kept the motion smooth. One turn took 8 minutes, giving a 5-second flash every 55 seconds, the lighthouse's 'characteristic'. Keepers cranked the weight back up every 4½ hours."],
+ j_keeper:["A keeper's chores","real","Keepers carried 5-gallon cans of oil up the tower stairs to fuel the lamps. They lit the light at dusk and put it out at dawn. In the first tower, the clockwork turned the light once every 1½ minutes and had to be rewound every four hours."],
+ j_orders:["Fresnel lens orders","real","Lenses were sorted into 'orders' by size. The exhibit sign says Fresnel began with four orders, based on concentric wicks, and that the system now totals eleven. The largest, first order, lit major landfalls like Fire Island."],
+ j_founds:["What became of the first tower","real","It was taken down after the new light was lit in 1858, and its stones went into the new tower's terrace. Only the foundation remains. Drifting sand has since pushed Fire Island about five miles farther west."],
+ j_society:["Saving the lighthouse","real","A nonprofit, the Fire Island Lighthouse Preservation Society, helped save the deteriorating tower in the late 1970s. It has kept the light running as a private aid to navigation since 2006 and raised money for the building that now displays the lens."],
+ j_plover:["Piping plovers","real","A poster on the board says Fire Island National Seashore fledged 98 piping plover chicks in one season. The birds nest on open beach, so leashed pets and quiet visitors really matter."],
+ j_200:["Two hundred years","real","A flyer on the board is titled 'Two Anniversaries, One Story' and pairs two years. The first tower was completed in 1826, so its 200th anniversary falls in 2026."],
+ j_burner:["The multi-wick burner","real","The brass burner on display has several concentric wicks. More wicks meant a brighter flame for the lens to gather and throw out to sea. The placard credits Muriel Gunthorpe as the donor."],
+ j_fourth:["A fourth-order lens","real","This small lens is similar to one used briefly in 1895 in experiments with electric light. It works like the huge first-order lens, only much smaller."],
+ j_case:["The missing logbook","fic","At 3:15 PM a historical logbook vanished from the lens gallery. Three people had access: Nora Bell (curator, blue badge), Eli Shaw (technician, red badge) and Rowan Vale (volunteer, green badge)."],
+ j_alibi:["The lamp inspection","fic","The maintenance sheet places Eli Shaw at a lamp inspection from 3:10 to 3:30 PM, verified by Nora Bell. They watched each other the whole time."],
+ j_drawer:["The sealed drawer","fic","Inside: the missing logbook in a brass-cornered briefcase, a green volunteer badge clip and a folded note marked R.V."],
+ j_log:["The entry log","fic","The gallery's audit log shows a green volunteer pass scanned at 3:19 PM and no other scans between 3:10 and 3:30."],
+ j_end:["Page forty","fic","The logbook's page forty was cut out, and a strip left in the gutter hints that a second ledger exists. The larger case is just beginning."]
+};
+var JORDER=Object.keys(JR);
+var BQ={
+ plover:{q:"How many piping plover chicks does the poster say fledged this season?",t:"num",a:"98",badge:"Naturalist",why:"Right: 98. Fire Island's beaches are real plover nesting habitat.",j:"j_plover"},
+ cost:{q:"According to the sign, how much did the first lighthouse cost the federal government?",t:"mcq",o:["$1,000","$10,000","$100,000"],a:1,badge:"Treasurer",why:"Correct: $10,000, in the 1820s.",j:"j_first"},
+ stones:{q:"What happened to the first tower's stones?",t:"mcq",o:["They were sold to a nearby town","They were reused on the terrace of the new lighthouse","They were dumped into the bay"],a:1,badge:"Stonemason",why:"Right. The old tower was recycled into the new light station.",j:"j_founds"},
+ lit:{q:"On what date did the present tower's lens first shine?",t:"mcq",o:["July 4, 1826","November 1, 1858","December 25, 1892"],a:1,badge:"Lamplighter",why:"Yes: November 1, 1858.",j:"j_1858"},
+ burner:{q:"Whose name is on the burner's placard as donor?",t:"mcq",o:["Augustin Fresnel","Henry-Lepaute","Muriel Gunthorpe"],a:2,badge:"Curator's Eye",why:"Correct. Donors like Muriel Gunthorpe help museums keep real artifacts.",j:"j_burner"},
+ crank:{q:"How often did the weight need to be cranked back up?",t:"mcq",o:["Every 55 seconds","Every 4½ hours","Once a week"],a:1,badge:"Clockmaker",why:"Yes: every 4½ hours, by an external crank handle.",j:"j_clock"},
+ flash:{q:"One full turn takes 8 minutes. Each flash cycle is 5 seconds of light plus 55 seconds of dark. How many flashes happen in one turn?",t:"num",a:"8",badge:"Signal Officer",why:"8 minutes is 480 seconds, and each 60-second cycle holds one flash, so 8 flashes.",j:null},
+ orders:{q:"According to the exhibit sign, how many orders of Fresnel lenses are there now, in total?",t:"num",a:"11",badge:"Optician",why:"Right: eleven, up from the original four.",j:"j_orders"},
+ height:{q:"About how tall is the big first-order lens?",t:"mcq",o:["6 feet","16 feet","60 feet"],a:1,badge:"Lens Keeper",why:"Yes, about 16 feet tall.",j:"j_lens"}
+};
+
+/* scenes: x,y,w,h are percentages of the photo */
+var SC={
+ board:{n:"Notice Board",ix:"02",area:"Outdoors, near the visitor center",img:"noticeboard",r:1250/703,
+  arr:"Late afternoon at the Fire Island Lighthouse. A logbook has gone missing, and the case file sits behind a locked four-digit keypad. Start by looking over the notice board.",
+  ex:{l:["door","To the entrance door"]},
+  sp:[{id:"plover",x:75,y:17,w:23,h:30,t:"Piping plover poster"},{id:"safety",x:75,y:48,w:22,h:28,t:"Safety notices"},{id:"didyou",x:75,y:78,w:23,h:9,t:"Did you know?"},
+      {id:"tours",x:26,y:62,w:17,h:31,t:"Tower tour times"},{id:"hours",x:8,y:64,w:17,h:30,t:"Visitor center hours"},{id:"anniv",x:47,y:62,w:16,h:31,t:"Anniversary flyer"}],
+  pr:[{id:"note",k:"pin",x:63,y:55,w:10,h:8,t:"Pinned investigator note"}],
+  pk:[{id:"magnifier",k:"item",x:6,y:92,t:"Something glints on the ledge"},{id:"shell",k:"relic",x:93,y:94,t:"Something small on the ledge"}]},
+ door:{n:"Entrance Door",ix:"01",area:"Outdoors, stone entrance",img:"entrance",r:731/1300,
+  arr:"A pointed stone arch shelters the door. A keypad here guards the digital case file.",
+  ex:{r:["board","Back to the notice board"],l:["tower","Toward the tower"]},
+  sp:[{id:"doorleaf",x:41,y:60,w:15,h:20,t:"The door"},{id:"roundwin",x:33,y:9,w:30,h:16,t:"Round window"},{id:"arch",x:4,y:38,w:84,h:21,t:"Stone archway"}],
+  pr:[{id:"keypad",k:"keypad",x:59,y:62,w:7,h:10,t:"Keypad"}],
+  pk:[{id:"feather",k:"relic",x:28,y:92,t:"Something light on the steps"}]},
+ tower:{n:"Tower Overlook",ix:"05",area:"Outdoors, base of the tower",img:"tower",r:731/1300,
+  arr:"The present tower rises over the boardwalk. Look up.",
+  ex:{r:["door","Back to the entrance"],l:["sign","Toward the history sign"]},
+  sp:[{id:"tower",x:28,y:22,w:44,h:70,t:"The lighthouse tower"},{id:"lantern",x:40,y:3,w:26,h:12,t:"Lantern room"}],
+  pr:[],pk:[{id:"button",k:"relic",x:22,y:95,t:"Something shiny by the boardwalk"}]},
+ sign:{n:"First Lighthouse Sign",ix:"03",area:"Outdoors, boardwalk",img:"history",r:1250/703,
+  arr:"A National Park Service sign tells the story of the lighthouse that stood here before this one.",
+  ex:{r:["tower","Back toward the tower"],l:["found","Toward the old foundation"]},
+  sp:[{id:"intro",x:8,y:15,w:44,h:18,t:"Sign: opening paragraph"},{id:"house",x:7,y:36,w:24,h:31,t:"Keeper's house cutaway"},{id:"para2",x:33,y:40,w:19,h:36,t:"Sign: second paragraph"},
+      {id:"present",x:7,y:68,w:24,h:24,t:"Artist's rendering"},{id:"plan",x:40,y:66,w:18,h:25,t:"Floor plan"},{id:"texts",x:52,y:14,w:17,h:48,t:"Sign: light, clockwork, keeper"},{id:"xsec",x:70,y:10,w:22,h:84,t:"Cutaway of the tower"}],
+  pr:[],pk:[{id:"glass",k:"relic",x:96,y:88,t:"Something green between the boards"}]},
+ found:{n:"Old Foundation",ix:"04",area:"Outdoors, beside the Lens Building",img:"foundation",r:1250/703,
+  arr:"A ring of old brick and stone sits beside the Lens Building. It is all that remains of the first lighthouse. Look, but do not climb in.",
+  ex:{r:["sign","Back to the sign"],l:["lensout","To the Lens Building"]},
+  sp:[{id:"ring",x:33,y:42,w:45,h:32,t:"The old foundation"},{id:"wall",x:72,y:0,w:28,h:80,t:"Lens Building wall"}],
+  pr:[],pk:[{id:"brick",k:"relic",x:25,y:88,t:"Something red among the stones"}]},
+ lensout:{n:"Fresnel Lens Building",ix:"",area:"Outdoors, west end",img:"hero",r:731/1300,
+  arr:"The curved Fresnel Lens Building, with the tower behind it. Visitors check in before going inside.",
+  ex:{r:["found","Back to the foundation"]},
+  sp:[{id:"tower",x:40,y:16,w:28,h:56,t:"The tower"},{id:"lantern",x:45,y:10,w:20,h:12,t:"Lantern room"},{id:"bld",x:0,y:72,w:72,h:28,t:"Lens Building entrance"}],
+  pr:[],pk:[]},
+ lamp:{n:"Multi-Wick Burner",ix:"07",area:"Inside the Lens Building",img:"lamp",r:731/1300,
+  arr:"Inside, a brass burner and an oil can stand against a wall of gray brick.",
+  ex:{d:["lensout","Back outside"],r:["clock","To the clockwork sign"]},
+  sp:[{id:"burner",x:22,y:18,w:48,h:40,t:"Multi-wick burner"},{id:"cans",x:6,y:70,w:48,h:30,t:"Oil can"},{id:"plaque",x:36,y:57,w:26,h:6,t:"Placard"}],
+  pr:[{id:"sheet",k:"sheet",x:58,y:80,w:38,h:15,t:"Maintenance sheet"}],
+  pk:[{id:"wick",k:"relic",x:84,y:66,t:"Something pale on the floor"}]},
+ clock:{n:"Clockwork Sign",ix:"08",area:"Inside the Lens Building",img:"clockwork",r:1250/703,
+  arr:"A sign explains how clockwork once turned the great lens.",
+  ex:{l:["lamp","Back to the burner"],r:["fres4","To the small lens"]},
+  sp:[{id:"main",x:14,y:14,w:30,h:26,t:"Sign: how the lens turned"},{id:"gears",x:26,y:45,w:17,h:32,t:"Photo of the gears"},{id:"pend",x:43,y:15,w:43,h:45,t:"Flying pendulum"}],
+  pr:[],pk:[{id:"cog",k:"relic",x:96,y:74,t:"Something brass by the frame"}]},
+ fres4:{n:"Fourth-Order Lens",ix:"09",area:"Inside the Lens Building",img:"fresnel",r:731/1300,
+  arr:"A small fourth-order Fresnel lens on a black plinth. Beside it sits a sealed evidence drawer.",
+  ex:{l:["clock","Back to the clockwork"],r:["lens","To the great lens"]},
+  sp:[{id:"lens",x:12,y:0,w:70,h:52,t:"Fourth-order lens"},{id:"sign",x:14,y:75,w:72,h:25,t:"Exhibit sign"}],
+  pr:[{id:"drawer",k:"drawer",x:15,y:61,w:17,h:8,t:"Sealed evidence drawer"}],pk:[]},
+ lens:{n:"First-Order Fresnel Lens",ix:"10",area:"Inside the Lens Building",img:"mechanism",r:1250/703,
+  arr:"The great first-order Fresnel lens. If the evidence leads anywhere, it leads here.",
+  ex:{l:["fres4","Back to the small lens"]},
+  sp:[{id:"lens",x:36,y:0,w:24,h:66,t:"The great Fresnel lens"},{id:"case",x:60,y:62,w:13,h:24,t:"Display case"},{id:"stairs",x:0,y:38,w:34,h:42,t:"Stair and railing"}],
+  pr:[{id:"kiosk",k:"kiosk",x:4,y:62,w:22,h:20,t:"Entry log"}],pk:[]}
+};
+
+/* flavor text for plain hotspots: [say, journal id] */
+var FLAV={
+ "board.safety":["Safety tips for the seashore: poison ivy, mosquitoes, ticks, splinters from the boardwalk, sun and ocean swimming. Standard advice for a barrier island.",null],
+ "board.didyou":["A banner reads 'Did you know?' It says the original lighting equipment here was a magnificent first-order Fresnel lens.","j_lens"],
+ "board.tours":["A flyer lists tower tour times for weekdays and weekends, with a minimum height for climbers. Closed to you in this game, but worth doing in person.",null],
+ "board.hours":["The visitor center posts its daily opening hours here, as of when the photo was taken.",null],
+ "board.anniv":["A poster promotes history talks and sunset tower tours under 'Two Anniversaries, One Story'. It pairs two years. One may matter here, but check it against the lighthouse's own sign.","j_200"],
+ "door.doorleaf":["The door itself stays shut. The case file lives behind the keypad.",null],
+ "door.roundwin":["A round window with spoked bars sits high in the gable. Below it, dark gray and warm tan stone blocks are laid in mixed courses.",null],
+ "door.arch":["A pointed stone arch shelters the porch. The stone is rough-cut, in many colors.",null],
+ "sign.house":["A cutaway of the keeper's house: bedroom upstairs, kitchen below, a cellar underneath. Keepers lived right beside the light.",null],
+ "sign.para2":["The sign says the first lighthouse came down after the present one was lit. Its stones went onto the new terrace. In the 1890s its base was lined with brick and roofed to store water for a powerhouse. And sand drift has pushed the island about five miles farther west.","j_founds"],
+ "sign.present":["An artist has dropped the first tower into a photo of the present lighthouse. The old tower is much shorter. That is why it was replaced.","j_replace"],
+ "sign.plan":["The floor plan shows the first tower was an octagon, with a stair spiraling inside a thick stone wall.",null],
+ "sign.texts":["Three notes: the lamps and reflectors made a beam seen from the sea. The clockwork flashed the light once every 1½ minutes and had to be rewound every four hours. And the keeper carried 5-gallon cans of oil up the stairs, lit the light at dusk and put it out at dawn.","j_keeper"],
+ "sign.xsec":["A cutaway of the first tower: a stone shell, wooden stairs spiraling up, and a lantern room on top. All the early lighthouses were built much like this.","j_first"],
+ "found.wall":["The plain wooden wall of the Fresnel Lens Building rises right beside the ruins. The lens it holds came home to Fire Island in 2011.","j_lens"],
+ "lensout.tower":["The 1858 tower looms behind the building. It began cream-colored and got its black-and-white daymark paint in 1892.","j_daymark"],
+ "lensout.lantern":["The lantern room at the top is where the great first-order lens once turned, from 1858 until 1933.","j_lens"],
+ "lamp.burner":["A multi-wick burner on a brass oil tank. The more concentric wicks, the brighter the flame the lens could magnify.","j_burner"],
+ "lamp.cans":["An old brass oil can with a long spout. Keepers carried cans like this up the tower stairs to feed the lamps.","j_keeper"],
+ "clock.gears":["Brass drums and gear wheels. The weight's cable wound around a drum, and gears stepped its pull down into a slow, steady turn.","j_clock"],
+ "fres4.lens":["A fourth-order Fresnel lens: the same ring-on-ring glass design as the big one, much smaller. A similar lens was used briefly in 1895 in experiments with electric light.","j_fourth"],
+ "lens.stairs":["A curved stair and railing circle the lens so visitors can see it from every side.",null],
+ "tower.tower_":["",null]
+};
+
+/* ---------- state ---------- */
+var SAVE="fil-save-v2",S=null,AC=null,AMB=null,onClose=null,pulseT=null;
+function fresh(){return {scene:"board",inv:[],sel:null,flags:{},frag:{},relics:[],badges:[],journal:[],clues:[],visited:["board"],hint:{},hints:0,t0:Date.now(),solved:false,gallery:null,sound:false};}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function loadSave(){try{var r=localStorage.getItem(SAVE);if(r){var o=JSON.parse(r);if(o&&o.scene&&SC[o.scene])return Object.assign(fresh(),o);}}catch(e){}return null;}
+
+/* ---------- sound ---------- */
+function sndOn(){try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  if(!AMB){var len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){last=(last+0.02*(Math.random()*2-1))/1.02;d[i]=last*3.5;}
+    var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;
+    var g=AC.createGain();g.gain.value=0;
+    var lfo=AC.createOscillator();lfo.frequency.value=0.11;var lg=AC.createGain();lg.gain.value=0.05;
+    lfo.connect(lg);lg.connect(g.gain);src.connect(lp);lp.connect(g);g.connect(AC.destination);src.start();lfo.start();AMB=g;}
+  AMB.gain.setTargetAtTime(0.1,AC.currentTime,0.4);}catch(e){}}
+function sndOff(){try{if(AMB)AMB.gain.setTargetAtTime(0,AC.currentTime,0.2);}catch(e){}}
+function blip(f){if(!S||!S.sound||!AC)return;try{var t=AC.currentTime;f.forEach(function(fr,i){var o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=fr;
+  g.gain.setValueAtTime(0.0001,t+i*0.09);g.gain.exponentialRampToValueAtTime(0.12,t+i*0.09+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+0.3);
+  o.connect(g);g.connect(AC.destination);o.start(t+i*0.09);o.stop(t+i*0.09+0.32);});}catch(e){}}
+var UP=[523,659,784],GOOD=[523,659,784,1047],BAD=[220,196];
+
+/* ---------- ui helpers ---------- */
+function say(t,who){$("#say").innerHTML=(who?'<span class="who">'+esc(who)+'</span>':"")+t;}
+function toast(t){var st=$("#stage"),e=h("div",{class:"toast",role:"status"},esc(t));st.appendChild(e);setTimeout(function(){e.remove();},2600);}
+function msg(el,t,ok){el.className="msg "+(ok?"ok":"bad");el.textContent=t;}
+function modal(o){
+  var m=$("#modal");$("#card").className="card"+(o.wide?" wide":"");$("#mt").textContent=o.title;
+  var tg=$("#mtag");tg.className="tag "+(o.tag||"hide");tg.textContent=o.tag==="real"?"Real history":(o.tag==="fic"?"Fictional case":"");
+  $("#mb").innerHTML=o.html;m.hidden=false;document.body.classList.add("lock");onClose=o.onClose||null;$("#card").scrollTop=0;
+  if(o.mount)o.mount($("#mb"));$("#mx").focus();}
+function closeModal(){var m=$("#modal");if(m.hidden)return;m.hidden=true;document.body.classList.remove("lock");var f=onClose;onClose=null;if(f)f();}
+function has(i){return S.inv.indexOf(i)>-1;}
+function give(i){if(has(i))return;S.inv.push(i);renderInv();blip(UP);toast("Added: "+ITEMS[i].n);}
+function unlockJ(id){if(!id||S.journal.indexOf(id)>-1)return;S.journal.push(id);toast("Journal: "+JR[id][0]);save();}
+function clue(id){if(S.clues.indexOf(id)<0){S.clues.push(id);save();}}
+function ico(n){return IC[n]||"";}
+
+/* ---------- scene rendering ---------- */
+function renderScene(){
+  var sc=SC[S.scene],st=$("#stage");st.innerHTML="";st.classList.toggle("armed",!!S.sel);
+  st.appendChild(h("div",{class:"bg",style:"background-image:url(img/"+sc.img+".jpg)"}));
+  var ph=h("div",{class:"photo",style:"aspect-ratio:"+sc.r});
+  ph.appendChild(h("img",{src:"img/"+sc.img+".jpg",alt:sc.n+" photograph",draggable:"false"}));
+  sc.sp.forEach(function(s){var b=h("button",{class:"hs","data-id":s.id,"aria-label":s.t,title:s.t,style:"left:"+s.x+"%;top:"+s.y+"%;width:"+s.w+"%;height:"+s.h+"%"});b.onclick=function(){hit(s.id);};ph.appendChild(b);});
+  sc.pr.forEach(function(p){
+    var inner={pin:'<i></i><u></u><u></u><u></u>',keypad:'<i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>',drawer:'<i></i>',
+      sheet:'<b>MAINTENANCE</b>3:10-3:30 PM<br>Lamp inspection<br>E. Shaw / N. Bell',kiosk:'<b>ENTRY LOG</b>scan 3:19 PM<br>GREEN pass<em></em>'}[p.k]||"";
+    var b=h("button",{class:"prop "+p.k,"data-id":p.id,"aria-label":p.t+" (fictional prop)",title:p.t+" (fictional)",style:"left:"+p.x+"%;top:"+p.y+"%;width:"+p.w+"%;height:"+p.h+"%"},inner+'<span class="pt">GAME PROP</span>');
+    b.onclick=function(){hit(p.id);};ph.appendChild(b);});
+  sc.pk.forEach(function(p){
+    var got=p.k==="item"?has(p.id)||S.flags["got_"+p.id]:S.relics.indexOf(p.id)>-1;if(got)return;
+    var b=h("button",{class:"spr "+p.k,"aria-label":p.t,title:p.t,style:"left:"+p.x+"%;top:"+p.y+"%"},ico(p.id));
+    b.onclick=function(e){e.stopPropagation();pick(p);};ph.appendChild(b);});
+  st.appendChild(ph);
+  var dirs={l:"l",r:"r",u:"u",d:"d"},ch={l:"‹",r:"›",u:"˄",d:"˅"};
+  Object.keys(sc.ex).forEach(function(k){
+    var b=h("button",{class:"edge "+k,"aria-label":sc.ex[k][1]},'<span aria-hidden="true">'+ch[k]+'</span><span class="lab">'+esc(sc.ex[k][1])+'</span>');
+    b.onclick=function(){go(sc.ex[k][0]);};st.appendChild(b);});
+  if(S.scene==="lensout"&&S.flags.lensOpen){var u=h("button",{class:"edge u","aria-label":"Enter the Lens Building"},'<span aria-hidden="true">˄</span><span class="lab">Go inside</span>');u.onclick=function(){go("lamp");};st.appendChild(u);}
+  $("#loc").textContent=sc.area+" · "+sc.n+(sc.ix?" · Index "+sc.ix:"");
+  pulse();
+}
+function pulse(){var st=$("#stage");st.classList.remove("pulse");void st.offsetWidth;st.classList.add("pulse");clearTimeout(pulseT);pulseT=setTimeout(function(){st.classList.remove("pulse");},2400);}
+function renderInv(){
+  var box=$("#inv");box.innerHTML="";
+  if(!S.inv.length){box.appendChild(h("div",{class:"empty"},"Nothing yet. Look for glints in the scenes."));return;}
+  S.inv.forEach(function(i){var b=h("button",{class:"slot"+(S.sel===i?" on":""),"aria-pressed":S.sel===i?"true":"false",title:ITEMS[i].n},ico(i)+"<span>"+esc(ITEMS[i].n)+"</span>");
+    b.onclick=function(){if(S.sel===i){examine(i);}else{S.sel=i;say("<b>"+esc(ITEMS[i].n)+"</b> is ready. Tap a spot to use it, or tap the item again to examine it.");renderInv();$("#stage").classList.add("armed");}};box.appendChild(b);});
+  $("#stage").classList.toggle("armed",!!S.sel);
+}
+function go(id){
+  S.sel=null;var first=S.visited.indexOf(id)<0;S.scene=id;if(first)S.visited.push(id);renderScene();renderInv();
+  say(first?SC[id].arr:"<b>"+esc(SC[id].n)+"</b>.");save();
+}
+
+/* ---------- picking things up ---------- */
+function pick(p){
+  if(p.k==="item"){S.flags["got_"+p.id]=1;give(p.id);
+    if(p.id==="magnifier")say("A brass-rimmed magnifying glass, left on the ledge. Open <b>Inspect</b> to look closely at any photo with it. Fine print will not hide from you now.","You");}
+  else{S.relics.push(p.id);var r=RELICS[p.id];blip(UP);toast("Relic found: "+r.n+" ("+S.relics.length+"/7)");say("<b>"+esc(r.n)+".</b> "+esc(r.t)+" Relics are kept on your notebook shelf.","Relic");}
+  save();renderScene();renderInv();
+}
+function examine(i){
+  var it=ITEMS[i];if(it.doc){showDoc(it.doc);return;}
+  say("<b>"+esc(it.n)+".</b> "+esc(it.d));
+}
+
+/* ---------- hotspot dispatcher ---------- */
+function hit(id){
+  var sc=S.scene,key=sc+"."+id;
+  if(S.sel){useItem(S.sel,sc,id);return;}
+  var A={
+   "board.note":notePuzzle,"board.plover":function(){bonusModal("plover","Piping plover poster");},
+   "door.keypad":keypadModal,
+   "tower.tower":function(){fragModal("D",4,"Tower overlook","You compare the tall present lighthouse with the earlier one on the sign. Fragment D is the LAST digit of the year the original lighthouse was completed.");},
+   "tower.lantern":function(){bonusModal("lit","Lantern room",{pre:"The lantern room crowns the tower. The great lens turned up there once.",j:"j_lens"});},
+   "sign.intro":signModal,
+   "found.ring":function(){fragModal("C",3,"Old foundation","The remains of the first lighthouse mark an earlier chapter. Fragment C is the THIRD digit of the year the original lighthouse was completed. (View only: nobody enters the ruins.)",{bonus:"stones",j:"j_founds"});},
+   "lensout.bld":bldDoor,
+   "lamp.plaque":function(){bonusModal("burner","Burner placard",{pre:"A small brass placard sits at the foot of the burner. Read it closely.",j:"j_burner"});},
+   "lamp.sheet":sheetModal,
+   "clock.main":clockModal,"clock.pend":function(){bonusModal("crank","Flying pendulum",{pre:"The sign explains the 'flying pendulum', a regulator of fan blades and spinning weights that keeps the lens turning smoothly. It was developed by Henry-Lepaute, a clockmaker, at Augustin Fresnel's request. The sign also says how the weight was raised.",j:"j_clock"});},
+   "fres4.sign":function(){bonusModal("orders","Exhibit sign",{pre:"The sign sorts Fresnel lenses into standard orders, from large to small, and shows their sizes side by side. It also notes the first-order lens was used at major landfalls.",j:"j_orders"});},
+   "fres4.drawer":drawerModal,
+   "lens.lens":accuseModal,"lens.kiosk":kioskModal,
+   "lens.case":function(){bonusModal("height","Display case",{pre:"Brass lamp parts stand in a glass case beside the stair, each with a placard. The big lens above them is the star of the building.",j:"j_lens"});}
+  };
+  if(A[key]){A[key]();return;}
+  var f=FLAV[key];if(f){say(f[0]);unlockJ(f[1]);if(key==="lamp.burner")clue("d_lamp");save();return;}
+  say("Nothing more to learn there.");
+}
+function useItem(i,sc,id){
+  if(i==="pass"&&sc==="lensout"&&id==="bld"){bldDoor();return;}
+  if(i==="magnifier"){photoModal(true);return;}
+  S.sel=null;renderInv();say("That doesn't seem to do anything here.");
+}
+
+/* ---------- documents ---------- */
+function showDoc(d){
+  if(d==="casefile"){clue("d_time");clue("d_blue");clue("d_red");clue("c_badge");unlockJ("j_case");
+    modal({title:"Case file, Index 06",tag:"fic",html:'<div class="doc"><h3>Archive report</h3><p>At <b>3:15 PM</b> a historical logbook vanished from the lens gallery. Three people had access to the building that afternoon.</p><table><tr><th>Name</th><th>Role</th><th>Badge</th></tr>'+
+      '<tr><td>Nora Bell</td><td>Curator</td><td><i class="badgeb" style="background:#4f8fe8"></i>Blue</td></tr><tr><td>Eli Shaw</td><td>Technician</td><td><i class="badgeb" style="background:#e25b5b"></i>Red</td></tr><tr><td>Rowan Vale</td><td>Volunteer</td><td><i class="badgeb" style="background:#4fc38a"></i>Green</td></tr></table>'+
+      '<p><b>Your job:</b> collect evidence in the Lens Building, then accuse one person and support it with at least three clues.</p></div><p class="small">All people, badges, times and the crime are fictional. The Lens Building is real, and the lens is the real star.</p>',
+      mount:function(){say("The case file is open. Next stop: the Fresnel Lens Building, at the far west end. Use your pass on the building.");}});}
+  else if(d==="rvnote"){modal({title:"R.V. note",tag:"fic",html:'<div class="doc"><p>Borrowed the ledger. I needed one night with page 40 before the audit. I meant to put it back.</p><p>Sorry.<br>&mdash; R.V.</p></div><p class="small">A fictional note found in the evidence drawer.</p>'});}
+  else if(d==="logbook"){modal({title:"The missing logbook",tag:"fic",html:'<div class="doc"><h3>Keeper’s log (facsimile)</h3><p><b>Nov. 1, 1858.</b> The new light was lit at dusk. The great lens turned and the flashes ran out over the water, one a minute. &mdash; A. Marsh, Keeper</p><p><b>Nov. 2, 1858.</b> Cranked the weight on schedule. Wind from the southwest. Sand drifting along the terrace.</p><p><b>Page 40</b> has been cut out neatly. A narrow strip of paper remains in the gutter.</p></div><p class="small">The log is a fictional prop. The first-light date, November 1, 1858, is real history.</p>'});}
+}
+
+/* ---------- puzzles ---------- */
+function digitsHTML(id,n){var s="";for(var i=0;i<n;i++)s+='<input inputmode="numeric" maxlength="1" autocomplete="off" class="dg" data-for="'+id+'" aria-label="Digit '+(i+1)+'">';return '<div class="digits" id="'+id+'">'+s+'</div>';}
+function wireDigits(root,id,onEnter){var ins=[].slice.call(root.querySelectorAll('input[data-for="'+id+'"]'));
+  ins.forEach(function(el,i){el.addEventListener("input",function(){el.value=el.value.replace(/\D/g,"").slice(0,1);if(el.value&&ins[i+1])ins[i+1].focus();});
+    el.addEventListener("keydown",function(e){if(e.key==="Backspace"&&!el.value&&ins[i-1]){ins[i-1].focus();}if(e.key==="Enter"&&onEnter)onEnter();});});
+  return function(){return ins.map(function(x){return x.value;}).join("");};}
+function needYear(){return !S.flags.year;}
+function noYearMsg(el){msg(el,"You don't have the completion year yet. The First Lighthouse sign, further west along the boardwalk, has it.",false);blip(BAD);}
+
+function notePuzzle(){
+  modal({title:"Pinned note, Index 02",tag:"fic",html:'<div class="doc"><h3>Investigator note</h3><p>Fragment A: take the <b>FIRST</b> digit of the year the original lighthouse was completed. Find that year on the History sign.</p></div><p class="small">The note is part of the game. The notice board around it is real.</p>'+
+   (S.frag.A?'<div class="msg ok">Fragment A = '+S.frag.A+' is already logged.</div>':'<p>Fragment A: </p>'+digitsHTML("fa",1)+'<div class="row"><button class="btn" id="ok">Log fragment</button></div><div class="msg" id="mm"></div>'),
+   mount:function(r){if(S.frag.A)return;var get=wireDigits(r,"fa",chk);$("#ok",r).onclick=chk;
+     function chk(){var mm=$("#mm",r),v=get();if(needYear())return noYearMsg(mm);if(v==="1"){S.frag.A="1";logFrag("A");msg(mm,"Fragment A logged: 1.",true);}else{msg(mm,"Not quite. Take the very first digit of the completion year.",false);blip(BAD);}}}});
+}
+function logFrag(L){blip(GOOD);save();toast("Fragment "+L+" logged");var f=S.frag;
+  if(f.A&&f.B&&f.C&&f.D)say("All four fragments are in your notebook. Try them in order on the entrance keypad.","Notebook");else say("Fragment "+L+" is in your notebook.","Notebook");}
+function fragModal(L,idx,title,txt,o){o=o||{};var digit={A:"1",B:"8",C:"2",D:"6"}[L];
+  modal({title:title+", Index 0"+(L==="C"?4:5),tag:null,html:'<p>'+txt+'</p>'+(S.frag[L]?'<div class="msg ok">Fragment '+L+' = '+S.frag[L]+' is already logged.</div>':'<p>Fragment '+L+': </p>'+digitsHTML("fd",1)+'<div class="row"><button class="btn" id="ok">Log fragment</button></div><div class="msg" id="mm"></div>')+(o.bonus?'<div class="bonus" data-bq="'+o.bonus+'"></div>':""),
+   mount:function(r){if(o.j)unlockJ(o.j);if(o.bonus)bonusUI($(".bonus",r),o.bonus);if(S.frag[L])return;var get=wireDigits(r,"fd",chk);$("#ok",r).onclick=chk;
+     function chk(){var mm=$("#mm",r),v=get();if(needYear())return noYearMsg(mm);if(v===digit){S.frag[L]=digit;logFrag(L);msg(mm,"Fragment "+L+" logged: "+digit+".",true);}else{msg(mm,"Not quite. Write the year out and count the digits from the left: first, second, third, last.",false);blip(BAD);}}}});
+}
+function signModal(){
+  unlockJ("j_first");unlockJ("j_replace");
+  modal({title:"First Lighthouse sign, Index 03",tag:"real",wide:true,html:'<p>This real National Park Service sign tells the story of the first lighthouse here. Open <b>Inspect</b> (and your magnifier) to read it up close.</p>'+
+   '<div class="insp" style="margin-bottom:12px"><img src="img/history.jpg" alt="First Lighthouse sign"></div>'+
+   '<div class="doc" style="font-family:var(--f-body)"><p><b>Your puzzle:</b> find the year the first lighthouse was completed, then take its SECOND digit for Fragment B.</p></div>'+
+   (S.flags.year?'<div class="msg ok">Year logged: 1826.'+(S.frag.B?" Fragment B = 8 is logged.":"")+'</div>':"")+
+   (S.flags.year&&S.frag.B?"":'<div class="row"><label>Year <input id="yr" class="in" inputmode="numeric" maxlength="4" size="5" autocomplete="off" aria-label="Completion year"></label><label>Fragment B '+digitsHTML("fb",1)+'</label><button class="btn" id="ok">Log it</button></div><div class="msg" id="mm"></div>')+
+   '<div class="bonus" data-bq="cost"></div>',
+   mount:function(r){bonusUI($(".bonus",r),"cost");if(S.flags.year&&S.frag.B)return;var get=wireDigits(r,"fb",chk);$("#ok",r).onclick=chk;
+     function chk(){var mm=$("#mm",r),y=$("#yr",r).value.trim(),b=get();
+       if(!S.flags.year){if(y!=="1826"){msg(mm,"Look at the sign's opening paragraph for when the structure was completed.",false);blip(BAD);return;}S.flags.year=1;}
+       if(b==="8"){S.frag.B="8";logFrag("B");msg(mm,"Year 1826 and Fragment B = 8 logged.",true);}else{msg(mm,"Year logged: 1826. Now take the second digit of it for B.",false);blip(BAD);save();}}}});
+}
+function keypadModal(){
+  var f=S.frag;
+  modal({title:"Entrance keypad, Index 01",tag:"fic",html:'<p>A virtual four-digit keypad locks the digital case file. Enter the four fragments in order, A to D.</p><div class="fr">'+["A","B","C","D"].map(function(L){return '<span>'+(f[L]||"_")+'<small>'+L+'</small></span>';}).join("")+'</div>'+
+   (S.flags.unlocked?'<div class="msg ok">Unlocked. The case file is in your items.</div>':'<p></p>'+digitsHTML("kp",4)+'<div class="row"><button class="btn" id="ok">Enter</button></div><div class="msg" id="mm"></div>'),
+   mount:function(r){if(S.flags.unlocked)return;var get=wireDigits(r,"kp",chk);$("#ok",r).onclick=chk;
+     function chk(){var mm=$("#mm",r),v=get();
+       if(v==="1826"){if(!(f.A&&f.B&&f.C&&f.D)){msg(mm,"The keypad beeps. It wants all four fragments logged in your notebook first, one from each stop.",false);blip(BAD);return;}
+         S.flags.unlocked=1;blip(GOOD);save();give("casefile");give("pass");msg(mm,"Unlocked. The case file and a Lens Building pass are now in your items.",true);setTimeout(function(){closeModal();showDoc("casefile");},900);}
+       else{msg(mm,"Access denied. Check your notebook: fragments A, B, C and D, in that order.",false);blip(BAD);}}}});
+}
+function bldDoor(){
+  if(S.flags.lensOpen){say("The pass is accepted. Use the arrow at the top of the screen to go inside.");return;}
+  if(S.sel==="pass"){S.flags.lensOpen=1;S.sel=null;blip(GOOD);save();renderScene();renderInv();say("A volunteer checks your pass and waves you in. A new arrow at the top of the screen leads inside the Lens Building.");toast("Lens Building open");return;}
+  if(has("pass"))say("The entrance is staffed. Select your Lens Pass in the item shelf, then use it here.");
+  else say("Visitors check in at the entrance first. The locked case file might have a pass in it.");
+}
+function sheetModal(){
+  clue("d_lamp");
+  modal({title:"Maintenance sheet, Index 07",tag:"fic",html:'<div class="doc"><h3>Lamp maintenance sheet</h3><p>3:10&ndash;3:30 PM. Lamp inspection: E. Shaw. Verified by N. Bell.</p></div><p class="small">A fictional prop. The burner next to it is real.</p>'+
+   '<p>The logbook vanished at 3:15 PM. Who has an alibi for that exact moment? Tick everyone who does.</p>'+
+   (S.flags.alibi?'<div class="msg ok">Solved: Nora Bell and Eli Shaw cover each other.</div>':
+   '<label class="opt"><input type="checkbox" value="n"> Nora Bell</label><label class="opt"><input type="checkbox" value="e"> Eli Shaw</label><label class="opt"><input type="checkbox" value="r"> Rowan Vale</label><div class="row"><button class="btn" id="ok">Check alibis</button></div><div class="msg" id="mm"></div>'),
+   mount:function(r){if(S.flags.alibi)return;$("#ok",r).onclick=function(){var v=[].slice.call(r.querySelectorAll("input:checked")).map(function(x){return x.value;}).sort().join(""),mm=$("#mm",r);
+     if(v==="en"){S.flags.alibi=1;clue("c_alibi");unlockJ("j_alibi");blip(GOOD);save();msg(mm,"Right. Eli worked on the lamp while Nora watched, from 3:10 to 3:30. Neither could have moved the book. Rowan has no alibi, but that alone is not proof.",true);}
+     else if(v.indexOf("r")>-1){msg(mm,"Nothing on this sheet mentions Rowan. Read the note again.",false);blip(BAD);}
+     else{msg(mm,"Not complete. Two people appear on the sheet, and they vouch for each other.",false);blip(BAD);}};}});
+}
+function clockModal(){
+  clue("d_clock");unlockJ("j_clock");
+  modal({title:"Clockwork sign, Index 08",tag:"real",wide:true,html:'<p>This real exhibit sign explains how the lens was turned. By its account, the clock rotated the lens <b>once every 8 minutes</b>, making a <b>5-second flash every 55 seconds</b>: the lighthouse’s unique “characteristic.”</p>'+
+   '<div class="insp" style="margin-bottom:12px"><img src="img/clockwork.jpg" alt="Clockwork sign"></div>'+
+   '<div class="doc"><p><b>Game puzzle:</b> a note says “Rotation / flash / pause.” Write those three values in that order, as digits, to form the gallery code. Not sure how many digits? Think 1, 1 and 2.</p></div>'+
+   (S.gallery?'<div class="msg ok">Logged in your notebook: 8 &middot; 5 &middot; 55 &rarr; <b>'+S.gallery+'</b></div>':'<div class="row"><label>Rotation (min) <input id="c1" class="in" inputmode="numeric" size="3" aria-label="Rotation minutes"></label><label>Flash (sec) <input id="c2" class="in" inputmode="numeric" size="3" aria-label="Flash seconds"></label><label>Pause (sec) <input id="c3" class="in" inputmode="numeric" size="3" aria-label="Pause seconds"></label><button class="btn" id="ok">Make code</button></div><div class="msg" id="mm"></div>')+
+   '<div class="bonus" data-bq="flash"></div>',
+   mount:function(r){bonusUI($(".bonus",r),"flash");if(S.gallery)return;$("#ok",r).onclick=function(){var a=$("#c1",r).value.trim(),b=$("#c2",r).value.trim(),c=$("#c3",r).value.trim(),mm=$("#mm",r);
+     if(a==="8"&&b==="5"&&c==="55"){S.gallery="8555";blip(GOOD);save();toast("Gallery code logged");msg(mm,"Code formed: 8 + 5 + 55 = 8555. It is in your notebook.",true);say("The sign's numbers make a four-digit code, 8555. The sealed evidence drawer is next door, past the burner.","Notebook");}
+     else{msg(mm,"Those aren't the sign's values. Find the three numbers: minutes per turn, seconds of flash, seconds of dark.",false);blip(BAD);}};}});
+}
+function drawerModal(){
+  modal({title:"Sealed evidence drawer, Index 09",tag:"fic",html:'<p>A tag on the drawer reads: <i>“The mechanism knows the combination.”</i></p>'+
+   (S.flags.drawer?'<div class="msg ok">The drawer is open and empty. You already have its contents.</div>':digitsHTML("dw",4)+'<div class="row"><button class="btn" id="ok">Try combination</button></div><div class="msg" id="mm"></div>'),
+   mount:function(r){if(S.flags.drawer)return;var get=wireDigits(r,"dw",chk);$("#ok",r).onclick=chk;
+     function chk(){var mm=$("#mm",r),v=get();
+       if(v==="8555"){S.flags.drawer=1;clue("c_clip");clue("c_rv");unlockJ("j_drawer");blip(GOOD);save();give("briefcase");give("clip");give("rvnote");
+         $("#mb").innerHTML='<p class="msg ok">Click. The drawer slides open.</p><p>Inside: a brass-cornered <b>briefcase</b> holding the missing logbook, a <b>green volunteer badge clip</b> and a folded <b>note marked R.V.</b> All three are now in your items.</p><div class="row"><button class="btn" id="rd">Read the note</button><button class="btn ghost" id="lg">Open the logbook</button></div><p class="small">Drawer, contents and note are fictional.</p>';
+         $("#rd").onclick=function(){showDoc("rvnote");};$("#lg").onclick=function(){showDoc("logbook");};say("The logbook was in the drawer. So was a green badge clip and a note marked R.V. The big lens next door has a final record to check.");}
+       else{msg(mm,"The dial doesn't turn. The tag says the mechanism knows it. What numbers did the clockwork sign give?",false);blip(BAD);}}}});
+}
+function kioskModal(){
+  if(!S.flags.drawer){modal({title:"Entry log, Index 10",tag:"fic",html:'<div class="doc" style="background:#07161c;color:#5fe0d0"><p>AUDIT LOCKED.</p><p>The gallery log opens once the evidence drawer has been checked.</p></div>'});return;}
+  S.flags.log=1;clue("c_log");unlockJ("j_log");save();
+  modal({title:"Entry log, Index 10",tag:"fic",html:'<div class="doc" style="background:#07161c;color:#5fe0d0"><h3>Gallery access log</h3><p>3:19 PM &mdash; <b>GREEN</b> volunteer pass &mdash; gallery entry</p><p>No other scans between 3:10 PM and 3:30 PM.</p></div><p class="small">A fictional audit. The lens beside it is real.</p><p>When you are ready, click the great lens to make your accusation.</p>'});
+}
+function accuseModal(){
+  if(!S.flags.log){say("Before you name anyone, check the entry log at the kiosk beside the lens.");return;}
+  if(S.solved){endModal();return;}
+  var ids=S.clues,list=ids.map(function(c){return '<label class="opt"><input type="checkbox" value="'+c+'"> '+esc(CL[c][0])+'</label>';}).join("");
+  modal({title:"Name the culprit, Index 10",tag:"fic",html:'<p><b>Who moved the logbook?</b></p><label class="opt"><input type="radio" name="sus" value="n"> Nora Bell (curator)</label><label class="opt"><input type="radio" name="sus" value="e"> Eli Shaw (technician)</label><label class="opt"><input type="radio" name="sus" value="r"> Rowan Vale (volunteer)</label>'+
+   '<p style="margin-top:14px"><b>Tick the clues that prove it</b> (pick at least three that point to that one person):</p>'+list+'<div class="row"><button class="btn" id="ok">Make the accusation</button></div><div class="msg" id="mm"></div>',
+   mount:function(r){$("#ok",r).onclick=function(){var sel=r.querySelector('input[name="sus"]:checked'),mm=$("#mm",r);
+     if(!sel){msg(mm,"Pick a suspect first.",false);return;}
+     var picked=[].slice.call(r.querySelectorAll('input[type=checkbox]:checked')).map(function(x){return x.value;});
+     var good=picked.filter(function(c){return CL[c][1];}).length,bad=picked.length-good;
+     if(sel.value!=="r"){var why=sel.value==="n"||sel.value==="e"?"Nora and Eli were together at the lamp the whole time, 3:10 to 3:30.":"";msg(mm,"That doesn't hold up. "+why,false);blip(BAD);return;}
+     if(good<3){msg(mm,"Your instinct is right, but you need at least three clues that point to Rowan. Gather more or tick what you have.",false);blip(BAD);return;}
+     S.solved=true;S.flags.clean=bad===0;S.flags.tEnd=Date.now();unlockJ("j_end");save();blip(GOOD);closeModal();endModal();};}});
+}
+function endModal(){
+  var secs=Math.round(((S.flags.tEnd||Date.now())-S.t0)/1000),mins=Math.max(1,Math.round(secs/60)),score=S.relics.length+S.badges.length+(S.flags.clean?2:0)-Math.floor(S.hints/2);
+  var rank=score>=14?"Head Keeper":(score>=8?"Assistant Keeper":"Apprentice");
+  modal({title:"Case closed",tag:"fic",html:'<div class="doc"><h3>The culprit: Rowan Vale</h3><p>Rowan is the only suspect with a green volunteer badge. The green clip and the R.V. note from the drawer, plus the 3:19 PM scan, close the case. Nora and Eli were at the lamp together the whole time.</p>'+
+   '<p>Rowan returns, red-faced. The logbook is safe, but page 40 is gone for good. In its place is a strip with one line in a keeper’s hand: <i>“The second ledger is not in the tower. Look where the first light stood.”</i></p><p><b>To be continued.</b> The larger case is just beginning.</p></div>'+
+   '<p class="small">Everything in that story is fictional, except the places it sits on: the first light stood where the old foundation is today.</p>'+
+   '<div class="grid2" style="margin-top:12px"><div class="box"><h4>Rank</h4><div style="font:700 28px var(--f-head);color:var(--brass2)">'+rank+'</div></div><div class="box"><h4>Collected</h4>Relics '+S.relics.length+'/7<br>Merit badges '+S.badges.length+'/8<br>Hints used '+S.hints+'<br>About '+mins+' min</div></div>'+
+   '<div class="row"><button class="btn" id="ke">Keep exploring</button><button class="btn ghost" id="pa">Play again</button></div>',
+   mount:function(r){$("#ke",r).onclick=closeModal;$("#pa",r).onclick=function(){S=fresh();save();closeModal();startGame();};}});
+}
+
+/* ---------- bonus questions ---------- */
+function bonusUI(el,id){
+  var q=BQ[id];if(!el)return;
+  if(S.badges.indexOf(id)>-1){el.className="bonus done";el.innerHTML="Merit badge earned: <b>"+q.badge+"</b>";return;}
+  var body=q.t==="mcq"?q.o.map(function(o,i){return '<label class="opt"><input type="radio" name="bq" value="'+i+'"> '+esc(o)+'</label>';}).join(""):'<input class="in" inputmode="numeric" id="bqn" size="6" aria-label="Your answer">';
+  el.innerHTML='<h4>Bonus: merit badge</h4><p>'+esc(q.q)+'</p>'+body+'<div class="row"><button class="btn ghost" id="bqb">Answer</button></div><div class="msg" id="bqm"></div>';
+  $("#bqb",el).onclick=function(){var ok=false,m=$("#bqm",el);
+    if(q.t==="mcq"){var s=el.querySelector("input:checked");if(!s){msg(m,"Pick an answer.",false);return;}ok=+s.value===q.a;}
+    else ok=$("#bqn",el).value.trim()===q.a;
+    if(ok){S.badges.push(id);blip(GOOD);toast("Merit badge: "+q.badge);if(q.j)unlockJ(q.j);save();el.className="bonus done";el.innerHTML="Merit badge earned: <b>"+q.badge+"</b><br><span class='small' style='color:var(--fg)'>"+esc(q.why)+"</span>";}
+    else{msg(m,"Not quite. Look at the photo again, or use your magnifier.",false);blip(BAD);}};
+}
+function bonusModal(id,title,o){o=o||{};
+  modal({title:title,tag:"real",wide:false,html:(o.pre?"<p>"+esc(o.pre)+"</p>":"")+'<div class="bonus" data-bq="'+id+'"></div>',mount:function(r){if(o.j)unlockJ(o.j);bonusUI($(".bonus",r),id);}});
+}
+
+/* ---------- photo inspector with magnifier ---------- */
+function photoModal(withLoupe){
+  var sc=SC[S.scene],src="img/"+sc.img+".jpg",mag=has("magnifier");
+  modal({title:"Inspect: "+sc.n,tag:null,wide:true,html:'<div class="insp'+(mag&&withLoupe?" on":"")+'" id="insp"><img src="'+src+'" alt="'+esc(sc.n)+' photograph"><div class="loupe" hidden></div></div>'+
+   '<div class="row">'+(mag?'<button class="btn ghost" id="lt">Magnifier: '+(withLoupe?"on":"off")+'</button><span class="small">Move or drag across the photo.</span>':'<span class="small">You need a magnifier to see fine detail. Something glints on the notice board ledge.</span>')+'</div><p class="small">Photograph taken on site. Coral-outlined props in the scene are fictional.</p>',
+   mount:function(r){var ins=$("#insp",r),img=$("img",ins),lp=$(".loupe",ins),on=mag&&withLoupe,Z=2.6;
+     if(mag)$("#lt",r).onclick=function(){on=!on;ins.classList.toggle("on",on);this.textContent="Magnifier: "+(on?"on":"off");lp.hidden=true;};
+     function mv(e){if(!on)return;var b=img.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+       if(x<0||y<0||x>b.width||y>b.height){lp.hidden=true;return;}
+       var R=lp.offsetWidth/2;lp.hidden=false;lp.style.left=(x-R)+"px";lp.style.top=(y-R)+"px";lp.style.backgroundImage="url("+src+")";
+       lp.style.backgroundSize=(b.width*Z)+"px "+(b.height*Z)+"px";lp.style.backgroundPosition=(-(x*Z-R))+"px "+(-(y*Z-R))+"px";}
+     ins.addEventListener("pointermove",mv);ins.addEventListener("pointerdown",mv);ins.addEventListener("pointerleave",function(){lp.hidden=true;});}});
+}
+
+/* ---------- notebook, journal, map, hints, menu ---------- */
+function progressList(){
+  var f=S.frag;return [["Found the completion year on the history sign",!!S.flags.year],["Logged fragments A, B, C and D",!!(f.A&&f.B&&f.C&&f.D)],["Unlocked the entrance keypad",!!S.flags.unlocked],["Got into the Lens Building",!!S.flags.lensOpen],
+    ["Worked out who has an alibi",!!S.flags.alibi],["Formed the gallery code from the clockwork sign",!!S.gallery],["Opened the evidence drawer",!!S.flags.drawer],["Checked the entry log",!!S.flags.log],["Named the culprit",!!S.solved]];}
+function notebook(){
+  var f=S.frag,rel=Object.keys(RELICS).map(function(k){var g=S.relics.indexOf(k)>-1;return '<div class="'+(g?"got":"no")+'" style="color:var(--brass2)">'+ico(k)+'<span style="color:'+(g?"var(--fg)":"var(--muted)")+'">'+(g?esc(RELICS[k].n):"???")+'</span></div>';}).join("");
+  var bd=Object.keys(BQ).map(function(k){var g=S.badges.indexOf(k)>-1;return '<li class="'+(g?"y":"")+'">'+(g?esc(BQ[k].badge):"Bonus question not answered")+'</li>';}).join("");
+  var cl=S.clues.length?S.clues.map(function(c){return '<li class="y">'+esc(CL[c][0])+'</li>';}).join(""):'<li>No clues yet.</li>';
+  modal({title:"Investigator notebook",tag:null,wide:true,html:'<div class="grid2"><div class="box"><h4>Entrance fragments</h4><div class="fr">'+["A","B","C","D"].map(function(L){return '<span>'+(f[L]||"")+'<small>'+L+'</small></span>';}).join("")+'</div></div>'+
+   '<div class="box"><h4>Gallery code</h4><div style="font:700 28px var(--f-head);color:var(--brass2);letter-spacing:.2em">'+(S.gallery||"_ _ _ _")+'</div></div></div>'+
+   '<div class="grid2" style="margin-top:10px"><div class="box"><h4>Case progress</h4><ul class="chk">'+progressList().map(function(p){return '<li class="'+(p[1]?"y":"")+'">'+esc(p[0])+'</li>';}).join("")+'</ul></div>'+
+   '<div class="box"><h4>Clues</h4><ul class="chk">'+cl+'</ul></div></div>'+
+   '<div class="box" style="margin-top:10px"><h4>Relics '+S.relics.length+'/7</h4><div class="shelf">'+rel+'</div></div>'+
+   '<div class="box" style="margin-top:10px"><h4>Merit badges '+S.badges.length+'/8</h4><ul class="chk">'+bd+'</ul></div>'});
+}
+function journal(){
+  var n=S.journal.length,html='<p class="small">'+n+' of '+JORDER.length+' entries found. Blue is real history. Coral is the fictional case.</p>';
+  JORDER.forEach(function(id){var e=JR[id],got=S.journal.indexOf(id)>-1;
+    if(got)html+='<div class="je '+(e[1]==="real"?"real":"fic")+'"><h4>'+esc(e[0])+' <span class="tag '+(e[1]==="real"?"real":"fic")+'">'+(e[1]==="real"?"Real":"Fiction")+'</span></h4><p>'+esc(e[2])+'</p></div>';
+    else html+='<div class="je lock"><h4>Locked entry</h4><p class="small">Keep exploring to find this one.</p></div>';});
+  modal({title:"Field journal",tag:null,html:html});
+}
+function mapModal(){
+  var pos={lensout:[60,70],found:[190,70],sign:[320,70],tower:[450,70],door:[580,70],board:[710,70],lamp:[60,230],clock:[190,230],fres4:[320,230],lens:[450,230]};
+  var lab={lensout:"Lens Bldg",found:"04",sign:"03",tower:"05",door:"01",board:"02",lamp:"07",clock:"08",fres4:"09",lens:"10"};
+  var links=[["board","door"],["door","tower"],["tower","sign"],["sign","found"],["found","lensout"],["lensout","lamp"],["lamp","clock"],["clock","fres4"],["fres4","lens"]];
+  var s='<svg viewBox="0 0 770 310" role="img" aria-label="Schematic site map">';
+  s+='<text x="10" y="20" fill="#9db3c4" font-size="13">WEST</text><text x="760" y="20" fill="#9db3c4" font-size="13" text-anchor="end">EAST</text>';
+  s+='<text x="10" y="150" fill="#9db3c4" font-size="13">INSIDE THE LENS BUILDING</text>';
+  links.forEach(function(l){var a=pos[l[0]],b=pos[l[1]],on=S.visited.indexOf(l[0])>-1&&S.visited.indexOf(l[1])>-1;s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(on?"#dcaa4a":"#27465f")+'" stroke-width="3" stroke-dasharray="'+(on?"":"5 5")+'"/>';});
+  Object.keys(pos).forEach(function(k){var p=pos[k],vis=S.visited.indexOf(k)>-1,cur=S.scene===k,ok=vis&&(["lamp","clock","fres4","lens"].indexOf(k)<0||S.flags.lensOpen);
+    s+='<g class="node" data-k="'+k+'" '+(ok?'tabindex="0" role="button"':"")+' aria-label="'+esc(SC[k].n)+(vis?"":" (not visited)")+'">'+(cur?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="27" fill="none" stroke="#f3d58f" stroke-width="3"/>':"")+
+      '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="20" fill="'+(vis?"#1d3a58":"#0d1f31")+'" stroke="'+(vis?"#dcaa4a":"#27465f")+'" stroke-width="2.5"/><text x="'+p[0]+'" y="'+(p[1]+5)+'" text-anchor="middle" font-size="'+(k==="lensout"?11:16)+'" font-weight="700" fill="'+(vis?"#f3d58f":"#6d8397")+'">'+(vis?lab[k]:"?")+'</text>'+
+      '<text x="'+p[0]+'" y="'+(p[1]+44)+'" text-anchor="middle" font-size="12" fill="'+(vis?"#e9eff4":"#6d8397")+'">'+(vis?esc(SC[k].n):"Not visited")+'</text></g>';});
+  s+="</svg>";
+  modal({title:"Site map",tag:"real",html:'<p class="small">A schematic of the real west-to-east layout, not to scale. Click a visited spot to walk straight there.</p><div id="maps">'+s+'</div>',
+   mount:function(r){[].forEach.call(r.querySelectorAll(".node[role=button]"),function(g){function t(){closeModal();go(g.getAttribute("data-k"));}g.addEventListener("click",t);g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")t();});});}});
+}
+function stageNo(){var f=S.frag;
+  if(!S.flags.year)return 0;if(!(f.A&&f.B&&f.C&&f.D))return 1;if(!S.flags.unlocked)return 2;if(!S.flags.lensOpen)return 3;if(!S.flags.alibi)return 4;if(!S.gallery)return 5;if(!S.flags.drawer)return 6;if(!S.flags.log)return 7;return 8;}
+function hint(){
+  if(S.solved){say("The case is closed. Hunt for the relics and merit badges you missed. The notebook shows what is left.","Hint");return;}
+  var st=stageNo(),f=S.frag,miss=[["A","the notice board"],["B","the history sign"],["C","the old foundation"],["D","the tower overlook"]].filter(function(x){return !f[x[0]];});
+  var H=[["Start with the signs. One of them tells you when the first lighthouse here was completed.","Walk west along the boardwalk to the First Lighthouse sign, then open it.","The sign says 1826. Type it as the year, then enter 8 as Fragment B."],
+   ["You are still missing fragment"+(miss.length>1?"s":"")+": "+miss.map(function(x){return x[0]+" ("+x[1]+")";}).join(", ")+".","Each fragment is one digit of the year 1826: A first, B second, C third, D last.","A=1, B=8, C=2, D=6."],
+   ["All four fragments are logged. Where would a keypad be?","Go to the entrance door and use the keypad.","Enter 1826 on the keypad."],
+   ["You have a pass. Where would you need it?","Walk to the far west end, past the old foundation, to the Fresnel Lens Building. Select the pass and use it on the building.","Select the Lens Pass in your item shelf, then tap the building."],
+   ["Inside, start with the burner. Something near it is signed by two people.","Click the maintenance sheet next to the burner. Whoever it names has an alibi.","Tick Nora Bell and Eli Shaw."],
+   ["The next sign tells you how the old lens turned.","At the clockwork sign, find minutes per turn, seconds of flash and seconds of dark. Write them in order.","8, then 5, then 55. Together: 8555."],
+   ["There is a locked drawer beside the small lens.","Open the sealed evidence drawer next to the fourth-order lens and enter the gallery code.","The code is 8555."],
+   ["One more record to read. It is by the great lens.","Click the entry log on the left side of the great lens room.","Open the entry log, then click the lens to accuse."],
+   ["Time to decide. Which badge colour shows up in the evidence?","Only one suspect has a green badge, and there is a green clip in the drawer.","Accuse Rowan Vale and tick at least three clues that point to Rowan."]][st];
+  var t=S.hint[st]||0;if(t<3){S.hint[st]=t+1;S.hints++;}
+  say(H[Math.min(t,2)]+(t<2?" <span class='small'>(Press Hint again for a bigger nudge.)</span>":""),"Hint "+(Math.min(t,2)+1)+"/3");save();
+}
+function menu(){
+  modal({title:"Menu",tag:null,html:'<div class="row"><button class="btn ghost" id="sd">Ocean sound: '+(S.sound?"on":"off")+'</button><button class="btn ghost" id="rs">Start over</button></div><div class="msg" id="mm"></div>'+
+   '<div class="box"><h4>Keys</h4><p class="small" style="margin:0">Arrow keys walk between scenes. H highlights clickable spots. M inspects the photo. N notebook, J journal, Esc closes windows.</p></div>'+
+   '<div class="box" style="margin-top:10px"><h4>About this game</h4><p class="small" style="margin:0 0 6px">The photographs, signs and exhibits are from the real Fire Island Lighthouse and Fresnel Lens Building. The mystery, suspects, notes, locks and crime are made up. Coral outlines mark fictional props. The map is a schematic and positions of game stops are approximate.</p>'+
+   '<p class="small" style="margin:0 0 6px">If you visit in person, stay on marked paths and stay out of the foundation ruins.</p>'+
+   '<p class="small" style="margin:0">History facts: <a href="https://home.nps.gov/fiis/learn/historyculture/fire-island-lighthouse-history.htm" target="_blank" rel="noopener" style="color:var(--real)">NPS lighthouse history</a>, <a href="https://home.nps.gov/fiis/learn/historyculture/fresnel-lens-history.htm" target="_blank" rel="noopener" style="color:var(--real)">NPS Fresnel lens</a>, <a href="https://home.nps.gov/fiis/learn/historyculture/first-fire-island-lighthouse.htm" target="_blank" rel="noopener" style="color:var(--real)">NPS first lighthouse</a>.</p></div>',
+   mount:function(r){$("#sd",r).onclick=function(){S.sound=!S.sound;this.textContent="Ocean sound: "+(S.sound?"on":"off");if(S.sound)sndOn();else sndOff();save();};
+     var armed=false;$("#rs",r).onclick=function(){if(!armed){armed=true;this.textContent="Click again to erase progress";return;}S=fresh();save();closeModal();startGame();};}});
+}
+
+/* ---------- start ---------- */
+function startGame(){$("#title").hidden=true;renderScene();renderInv();say(SC[S.scene].arr);if(S.sound)sndOn();}
+function boot(){
+  ["noticeboard","entrance","tower","history","foundation","hero","lamp","clockwork","fresnel","mechanism"].forEach(function(n){var i=new Image();i.src="img/"+n+".jpg";});
+  var sv=loadSave();
+  $("#bStart").onclick=function(){S=fresh();save();startGame();};
+  if(sv){$("#bCont").hidden=false;$("#bCont").onclick=function(){S=sv;startGame();};}
+  S=sv||fresh();
+  $("#bInspect").onclick=function(){photoModal(has("magnifier"));};
+  $("#bLook").onclick=pulse;$("#bBook").onclick=notebook;$("#bJour").onclick=journal;$("#bMap").onclick=mapModal;$("#bHint").onclick=hint;$("#bMenu").onclick=menu;
+  $("#mx").onclick=closeModal;$("#modal").addEventListener("mousedown",function(e){if(e.target===this)closeModal();});
+  document.addEventListener("keydown",function(e){
+    var tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea")return;
+    if(e.key==="Escape"){closeModal();return;}
+    if(!$("#modal").hidden||!$("#title").hidden)return;
+    var k=e.key,sc=SC[S.scene],map={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d"};
+    if(map[k]){var t=sc.ex[map[k]];if(!t&&map[k]==="u"&&S.scene==="lensout"&&S.flags.lensOpen)t=["lamp"];if(t){e.preventDefault();go(t[0]);}}
+    else if(k==="h"||k==="H")pulse();else if(k==="m"||k==="M")photoModal(has("magnifier"));else if(k==="n"||k==="N")notebook();else if(k==="j"||k==="J")journal();});
+  renderScene();renderInv();
+}
+boot();
+})();
+</script>
+</body>
+</html>
